@@ -1,7 +1,7 @@
 import { inject, injectable } from 'inversify';
 import { Request, Response } from 'express';
 import { StatusCodes } from 'http-status-codes';
-import { BaseController, HttpMethod } from '../../libs/rest/index.js';
+import { BaseController, HttpMethod, ValidateObjectIdMiddleware } from '../../libs/rest/index.js';
 import { Component } from '../../types/index.js';
 import { Logger } from '../../libs/logger/index.js';
 import { CommentService } from './comment-service.interface.js';
@@ -22,8 +22,18 @@ export default class CommentController extends BaseController {
     super(logger);
 
     this.logger.info('Register routes for CommentController…');
-    this.addRoute({ path: '/:offerId/comments', method: HttpMethod.Get, handler: this.index });
-    this.addRoute({ path: '/:offerId/comments', method: HttpMethod.Post, handler: this.create });
+    this.addRoute({
+      path: '/:offerId/comments',
+      method: HttpMethod.Get,
+      handler: this.index,
+      middlewares: [new ValidateObjectIdMiddleware('offerId')]
+    });
+    this.addRoute({
+      path: '/:offerId/comments',
+      method: HttpMethod.Post,
+      handler: this.create,
+      middlewares: [new ValidateObjectIdMiddleware('offerId')]
+    });
   }
 
   public async index(req: Request, res: Response): Promise<void> {
@@ -61,7 +71,6 @@ export default class CommentController extends BaseController {
       offerId,
       req.body as CreateCommentDto,
     );
-    await this.offerService.incCommentCount(offerId);
     const responseData = fillDTO(
       CommentRdo,
       this.toCommentResponseData(comment)
