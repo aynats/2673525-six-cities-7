@@ -53,7 +53,7 @@ export class ImportCommand implements Command {
     await this.offerService.create({
       title: offer.title,
       description: offer.description,
-      date: offer.date,
+      date: offer.date.toISOString(),
       city: offer.city,
       previewUrl: offer.previewUrl,
       imagesUrl: offer.imagesUrl,

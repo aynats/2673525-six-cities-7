@@ -24,21 +24,16 @@ export class DefaultCommentService implements CommentService {
   ) { }
 
   public async create(
+    offerId: string,
     dto: CreateCommentDto
   ): Promise<DocumentType<CommentEntity>> {
-    const offerExists = await this.offerService.exists(dto.offer);
+    const comment = await this.commentModel.create({ ...dto, offer: offerId, });
 
-    if (!offerExists) {
-      throw new Error(`Offer not found: ${dto.offer}`);
-    }
-
-    const comment = await this.commentModel.create(dto);
-
-    await this.updateOfferStats(dto.offer);
+    await this.updateOfferStats(offerId);
     await comment.populate('author');
 
     this.logger.info(
-      `New comment created for offer: ${dto.offer}`
+      `New comment created for offer: ${offerId}`
     );
 
     return comment;

@@ -1,0 +1,93 @@
+import { inject, injectable } from 'inversify';
+import { Request, Response } from 'express';
+import { StatusCodes } from 'http-status-codes';
+import { BaseController, HttpMethod, ValidateDtoMiddleware, ValidateObjectIdMiddleware } from '../../libs/rest/index.js';
+import { Component } from '../../types/index.js';
+import { Logger } from '../../libs/logger/index.js';
+import { CommentService } from './comment-service.interface.js';
+import { OfferService } from '../offer/index.js';
+import { fillDTO } from '../../helpers/index.js';
+import { CommentRdo } from './rdo/comment.rdo.js';
+import { HttpError } from '../../libs/rest/errors/index.js';
+import { CommentEntity, CreateCommentDto } from './index.js';
+import { DocumentType } from '@typegoose/typegoose';
+
+@injectable()
+export default class CommentController extends BaseController {
+  constructor(
+    @inject(Component.Logger) protected readonly logger: Logger,
+    @inject(Component.CommentService) private readonly commentService: CommentService,
+    @inject(Component.OfferService) private readonly offerService: OfferService,
+  ) {
+    super(logger);
+
+    this.logger.info('Register routes for CommentController…');
+    this.addRoute({
+      path: '/:offerId/comments',
+      method: HttpMethod.Get,
+      handler: this.index,
+      middlewares: [new ValidateObjectIdMiddleware('offerId')]
+    });
+    this.addRoute({
+      path: '/:offerId/comments',
+      method: HttpMethod.Post,
+      handler: this.create,
+      middlewares: [
+        new ValidateObjectIdMiddleware('offerId'),
+        new ValidateDtoMiddleware(CreateCommentDto)
+      ]
+    });
+  }
+
+  public async index(req: Request, res: Response): Promise<void> {
+    const offerId = req.params.offerId as string;
+
+    if (!await this.offerService.exists(offerId)) {
+      throw new HttpError(
+        StatusCodes.NOT_FOUND,
+        `Offer with id ${offerId} not found.`,
+        'CommentController'
+      );
+    }
+
+    const comments = await this.commentService.findByOfferId(offerId);
+
+    const responseData = fillDTO(
+      CommentRdo,
+      comments.map((comment) => this.toCommentResponseData(comment))
+    );
+
+    this.ok(res, responseData);
+  }
+
+  public async create(req: Request, res: Response): Promise<void> {
+    const offerId = req.params.offerId as string;
+    if (!await this.offerService.exists(offerId)) {
+      throw new HttpError(
+        StatusCodes.NOT_FOUND,
+        `Offer with id ${offerId} not found.`,
+        'CommentController'
+      );
+    }
+
+    const comment = await this.commentService.create(
+      offerId,
+      req.body as CreateCommentDto,
+    );
+    const responseData = fillDTO(
+      CommentRdo,
+      this.toCommentResponseData(comment)
+    );
+
+    this.created(res, responseData);
+  }
+
+  private toCommentResponseData(
+    comment: DocumentType<CommentEntity>
+  ) {
+    return {
+      ...comment.toObject({ virtuals: true }),
+      id: comment._id.toString(),
+    };
+  }
+}

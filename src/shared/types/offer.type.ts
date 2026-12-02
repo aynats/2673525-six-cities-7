@@ -1,12 +1,34 @@
 import { Location } from './location.type.js';
 import { User } from './user.type.js';
 
-export type City = 'Paris' | 'Cologne' | 'Brussels' | 'Amsterdam' | 'Hamburg' | 'Dusseldorf';
+export const CityEnum = {
+  Paris: 'Paris',
+  Cologne: 'Cologne',
+  Brussels: 'Brussels',
+  Amsterdam: 'Amsterdam',
+  Hamburg: 'Hamburg',
+  Dusseldorf: 'Dusseldorf',
+} as const;
+export type City = (typeof CityEnum)[keyof typeof CityEnum];
 
-export type HousingType = 'apartment' | 'house' | 'room' | 'hotel';
+export const HousingTypeEnum = {
+  apartment: 'apartment',
+  house: 'house',
+  room: 'room',
+  hotel: 'hotel',
+} as const;
+export type HousingType = (typeof HousingTypeEnum)[keyof typeof HousingTypeEnum];
 
-export type Goods = 'Breakfast' | 'Air conditioning' | 'Laptop friendly workspace'
-  | 'Baby seat' | 'Washer' | 'Towels' | 'Fridge';
+export const GoodsEnum = {
+  Breakfast: 'Breakfast',
+  AirConditioning: 'Air conditioning',
+  LaptopFriendlyWorkspace: 'Laptop friendly workspace',
+  BabySeat: 'Baby seat',
+  Washer: 'Washer',
+  Towels: 'Towels',
+  Fridge: 'Fridge',
+} as const;
+export type Goods = (typeof GoodsEnum)[keyof typeof GoodsEnum];
 
 export type Offer = {
   title: string;
