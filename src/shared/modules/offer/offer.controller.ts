@@ -14,6 +14,7 @@ import { HttpError } from '../../libs/rest/errors/index.js';
 import { StatusCodes } from 'http-status-codes';
 import { DocumentType, isDocument } from '@typegoose/typegoose';
 import { OfferEntity } from './index.js';
+import { CommentService } from '../comment/index.js';
 
 @injectable()
 export class OfferController extends BaseController {
@@ -21,6 +22,7 @@ export class OfferController extends BaseController {
     @inject(Component.Logger) protected readonly logger: Logger,
     @inject(Component.OfferService) private readonly offerService: OfferService,
     @inject(Component.OfferManagementService) private readonly offerManagementService: OfferManagementService,
+    @inject(Component.CommentService) private readonly commentService: CommentService
   ) {
     super(logger);
 
@@ -128,6 +130,8 @@ export class OfferController extends BaseController {
       offerId,
       userId
     );
+
+    await this.commentService.deleteByOfferId(offerId);
 
     this.noContent(res);
   }

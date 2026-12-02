@@ -14,4 +14,5 @@ export interface OfferService {
   deleteById(id: string): Promise<DocumentType<OfferEntity> | null>;
   exists(id: string): Promise<boolean>;
   updateStats(id: string, dto: UpdateOfferStatsDto): Promise<DocumentType<OfferEntity> | null>;
+  incCommentCount(offerId: string): Promise<DocumentType<OfferEntity> | null>;
 }
