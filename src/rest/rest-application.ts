@@ -46,8 +46,8 @@ export class RestApplication {
   }
 
   private async _initControllers() {
-    this.server.use('/offers', this.offerController.router);
     this.server.use('/offers', this.commentController.router);
+    this.server.use('/offers', this.offerController.router);
     this.server.use('/users', this.userController.router);
     this.server.use('/favorites', this.favoriteController.router);
   }
