@@ -1,60 +1,60 @@
-import { ArrayMaxSize, ArrayMinSize, ArrayUnique, IsArray, IsBoolean, IsEnum, IsInt, IsString, IsUrl, Max, MaxLength, Min, MinLength, ValidateNested } from 'class-validator';
+import { ArrayMaxSize, ArrayMinSize, ArrayUnique, IsArray, IsBoolean, IsEnum, IsInt, IsNotEmpty, IsString, IsUrl, Length, Max, Min, ValidateNested } from 'class-validator';
 import { City, HousingType, Goods, HousingTypeEnum, CityEnum, GoodsEnum, } from '../../../types/index.js';
 import { Type } from 'class-transformer';
 import { LocationDto } from '../../location/index.js';
+import { OfferValidationMessage } from './offer.messages.js';
 
 export class UpdateOfferDto {
-
-  @IsString()
-  @MinLength(10)
-  @MaxLength(100)
+  @IsNotEmpty()
+  @IsString({ message: OfferValidationMessage.title.invalidFormat, })
+  @Length(10, 100, { message: OfferValidationMessage.title.length, })
   public title!: string;
 
-  @IsString()
-  @MinLength(20)
-  @MaxLength(1024)
+  @IsNotEmpty()
+  @IsString({ message: OfferValidationMessage.description.invalidFormat, })
+  @Length(20, 1024, { message: OfferValidationMessage.description.length, })
   public description!: string;
 
-  @IsEnum(CityEnum)
+  @IsEnum(CityEnum, { message: OfferValidationMessage.city.invalid, })
   public city!: City;
 
-  @IsUrl()
+  @IsUrl({}, { message: OfferValidationMessage.previewUrl.invalidFormat, })
   public previewUrl!: string;
 
-  @IsArray()
-  @ArrayMinSize(6)
-  @ArrayMaxSize(6)
-  @IsUrl({}, { each: true })
+  @IsArray({ message: OfferValidationMessage.imagesUrl.invalidFormat, })
+  @ArrayMinSize(6, { message: OfferValidationMessage.imagesUrl.count, })
+  @ArrayMaxSize(6, { message: OfferValidationMessage.imagesUrl.count, })
+  @IsUrl({}, { each: true, message: OfferValidationMessage.imagesUrl.invalidFormat, })
   public imagesUrl!: string[];
 
-  @IsBoolean()
+  @IsBoolean({ message: OfferValidationMessage.isPremium.invalidFormat, })
   public isPremium!: boolean;
 
-  @IsEnum(HousingTypeEnum)
+  @IsEnum(HousingTypeEnum, { message: OfferValidationMessage.housingType.invalid, })
   public housingType!: HousingType;
 
-  @IsInt()
-  @Min(1)
-  @Max(8)
+  @IsInt({ message: OfferValidationMessage.roomCount.invalidFormat, })
+  @Min(1, { message: OfferValidationMessage.roomCount.range, })
+  @Max(8, { message: OfferValidationMessage.roomCount.range, })
   public roomCount!: number;
 
-  @IsInt()
-  @Min(1)
-  @Max(10)
+  @IsInt({ message: OfferValidationMessage.maxAdults.invalidFormat, })
+  @Min(1, { message: OfferValidationMessage.maxAdults.range, })
+  @Max(10, { message: OfferValidationMessage.maxAdults.range, })
   public maxAdults!: number;
 
-  @IsInt()
-  @Min(100)
-  @Max(100000)
+  @IsInt({ message: OfferValidationMessage.price.invalidFormat, })
+  @Min(100, { message: OfferValidationMessage.price.range, })
+  @Max(100000, { message: OfferValidationMessage.price.range, })
   public price!: number;
 
-  @IsArray()
-  @ArrayMinSize(1)
-  @ArrayUnique()
-  @IsEnum(GoodsEnum, { each: true })
+  @IsArray({ message: OfferValidationMessage.goods.invalidFormat, })
+  @ArrayMinSize(1, { message: OfferValidationMessage.goods.count, })
+  @ArrayUnique({ message: OfferValidationMessage.goods.unique, })
+  @IsEnum(GoodsEnum, { each: true, message: OfferValidationMessage.goods.invalidFormat, })
   public goods!: Goods[];
 
-  @ValidateNested()
+  @ValidateNested({ message: OfferValidationMessage.location.invalid, })
   @Type(() => LocationDto)
   public location!: LocationDto;
 }
